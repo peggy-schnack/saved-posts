@@ -16,6 +16,13 @@ var META = {
 var BYSLUG = {}; Object.keys(META).forEach(function(k){BYSLUG[META[k].s]=k;});
 var BYID = {}; POSTS.forEach(function(p){BYID[p.shortcode]=p;});
 var app = document.getElementById('app');
+/* Give every Recipes/Workouts save its detail object so one incomplete entry can't break a whole category page. */
+POSTS.forEach(function(p){
+  if(p.category==='Recipes' && !p.recipe){ p.recipe={meal_type:'',main_protein:'',cook_method:'',high_protein:false,recipe_in_caption:'',comment_keyword:p.comment_keyword||'',recipe_link:null,ingredients:[],steps:[]}; }
+  if(p.category==='Workouts' && !p.workout){ p.workout={body_focus:'',equipment:'',exercises:[]}; }
+  if(p.recipe){ if(!Array.isArray(p.recipe.ingredients)) p.recipe.ingredients=[]; if(!Array.isArray(p.recipe.steps)) p.recipe.steps=[]; }
+  if(p.workout && !Array.isArray(p.workout.exercises)) p.workout.exercises=[];
+});
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
